@@ -16,6 +16,6 @@ WorkspacesBackend {
     focusedId: Hyprland.focusedWorkspace?.id ?? -1
 
     function switchTo(id) {
-        Hyprland.dispatch(`workspace ${id}`);
+        Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ workspace = ${id} })` : `workspace ${id}`);
     }
 }
