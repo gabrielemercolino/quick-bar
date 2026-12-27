@@ -12,6 +12,12 @@
         shellHook =
           #sh
           ''
+            # for qmlss
+            if [ -f shell.qml ] && [ ! -e .qmlls.ini ]; then
+              rm -f .qmlls.ini
+              touch .qmlls.ini
+            fi
+
             echo
             echo "qs -p $(pwd) for local testing"
             echo
