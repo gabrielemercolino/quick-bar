@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Hyprland
 import qs
 import qs.Services
 import qs.Popups.Calendar
@@ -27,10 +26,7 @@ Item {
         implicitHeight: timeRow.implicitHeight + 14
 
         cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            calPopup.visible = !calPopup.visible;
-            focusGrab.active = calPopup.visible;
-        }
+        onClicked: calPopup.toggle()
 
         HoverHandler {
             id: hoverHandler
@@ -68,14 +64,5 @@ Item {
     CalendarPopup {
         id: calPopup
         anchorItem: timeArea
-    }
-
-    HyprlandFocusGrab {
-        id: focusGrab
-        windows: [calPopup]
-        onCleared: {
-            calPopup.visible = false;
-            focusGrab.active = false;
-        }
     }
 }
