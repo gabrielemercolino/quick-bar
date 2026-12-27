@@ -2,111 +2,118 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 Singleton {
     id: root
 
-    property var config: ({}) // will contain settings from the parsed config file
+    property var config: ({})
+    readonly property var locale: Qt.locale(config.locale ?? "it_IT")
 
-    property var locale: Qt.locale(config?.locale ?? "it_IT")
+    readonly property var colors: merge({
+        base00: "#1a1b26",
+        base01: "#16161e",
+        base02: "#2f3549",
+        base03: "#444b6a",
+        base04: "#787c99",
+        base05: "#a9b1d6",
+        base06: "#cbccd1",
+        base07: "#d5d6db",
+        base08: "#f7768e",
+        base09: "#ff9e64",
+        base0A: "#e0af68",
+        base0B: "#9ece6a",
+        base0C: "#73daca",
+        base0D: "#7aa2f7",
+        base0E: "#bb9af7",
+        base0F: "#ff007c"
+    }, config.palette, "palette.")
 
-    property string base00: palette("base00") ?? "#1a1b26"
-    property string base01: palette("base01") ?? "#16161e"
-    property string base02: palette("base02") ?? "#2f3549"
-    property string base03: palette("base03") ?? "#444b6a"
-    property string base04: palette("base04") ?? "#787c99"
-    property string base05: palette("base05") ?? "#a9b1d6"
-    property string base06: palette("base06") ?? "#cbccd1"
-    property string base07: palette("base07") ?? "#d5d6db"
-    property string base08: palette("base08") ?? "#f7768e"
-    property string base09: palette("base09") ?? "#ff9e64"
-    property string base0A: palette("base0A") ?? "#e0af68"
-    property string base0B: palette("base0B") ?? "#9ece6a"
-    property string base0C: palette("base0C") ?? "#73daca"
-    property string base0D: palette("base0D") ?? "#7aa2f7"
-    property string base0E: palette("base0E") ?? "#bb9af7"
-    property string base0F: palette("base0F") ?? "#ff007c"
+    readonly property var styles: merge(defaults(colors), config.widgets, "widgets.")
 
-    property var styles: QtObject {
-        property var windowTitle: QtObject {
-            property var background: root.widgetConfig("windowTitle", "background") ?? root.base01
-            property var foreground: root.widgetConfig("windowTitle", "foreground") ?? root.base05
-            property var fontSize: root.widgetConfig("windowTitle", "fontSize") ?? 14
-        }
-
-        property var workspaces: QtObject {
-            property var background: root.widgetConfig("workspaces", "background") ?? root.base01
-            property var button: QtObject {
-                property var background: QtObject {
-                    property var active: root.widgetConfig("workspaces", "button.background.active") ?? root.base05
-                    property var inactive: root.widgetConfig("workspaces", "button.background.inactive") ?? "transparent"
+    function defaults(c) {
+        const accent = {
+            normal: c.base0E,
+            hover: c.base08
+        };
+        return {
+            windowTitle: {
+                background: c.base01,
+                foreground: c.base05,
+                fontSize: 14
+            },
+            workspaces: {
+                background: c.base01,
+                button: {
+                    background: {
+                        active: c.base05,
+                        inactive: "transparent"
+                    },
+                    foreground: {
+                        active: c.base01,
+                        inactive: c.base05
+                    }
                 }
-                property var foreground: QtObject {
-                    property var active: root.widgetConfig("workspaces", "button.foreground.active") ?? root.base01
-                    property var inactive: root.widgetConfig("workspaces", "button.foreground.inactive") ?? root.base05
-                }
-            }
-        }
-
-        property var time: QtObject {
-            property var background: root.widgetConfig("time", "background") ?? root.base01
-            property var date: QtObject {
-                property var foreground: QtObject {
-                    property var normal: root.widgetConfig("time", "date.foreground.normal") ?? root.base0E
-                    property var hover: root.widgetConfig("time", "date.foreground.hover") ?? root.base08
-                }
-            }
-            property var clock: QtObject {
-                property var foreground: QtObject {
-                    property var normal: root.widgetConfig("time", "clock.foreground.normal") ?? root.base0E
-                    property var hover: root.widgetConfig("time", "clock.foreground.hover") ?? root.base08
-                }
-            }
-            property var calendar: QtObject {
-                property var background: root.widgetConfig("time", "calendar.background") ?? root.base01
-                property var header: QtObject {
-                    property var foreground: root.widgetConfig("time", "calendar.header.foreground") ?? root.base0E
-                    property var background: root.widgetConfig("time", "calendar.header.background") ?? root.base00
-                    property var button: QtObject {
-                        property var foreground: QtObject {
-                            property var normal: root.widgetConfig("time", "calendar.header.foreground.normal") ?? root.base0E
-                            property var hover: root.widgetConfig("time", "calendar.header.foreground.hover") ?? root.base08
+            },
+            time: {
+                background: c.base01,
+                date: {
+                    foreground: accent
+                },
+                clock: {
+                    foreground: accent
+                },
+                calendar: {
+                    background: c.base01,
+                    header: {
+                        background: c.base00,
+                        foreground: c.base0E,
+                        button: {
+                            foreground: accent
+                        }
+                    },
+                    week: {
+                        foreground: c.base05
+                    },
+                    day: {
+                        background: {
+                            normal: "transparent",
+                            current: c.base0E
+                        },
+                        foreground: {
+                            normal: c.base05,
+                            current: c.base01
                         }
                     }
                 }
-                property var week: QtObject {
-                    property var foreground: root.widgetConfig("time", "calendar.header.foreground") ?? root.base05
-                }
-                property var day: QtObject {
-                    property var background: QtObject {
-                        property var normal: root.widgetConfig("time", "calendar.day.background.normal") ?? "transparent"
-                        property var current: root.widgetConfig("time", "calendar.day.background.current") ?? root.base0E
-                    }
-                    property var foreground: QtObject {
-                        property var normal: root.widgetConfig("time", "calendar.day.foreground.normal") ?? root.base05
-                        property var current: root.widgetConfig("time", "calendar.day.foreground.current") ?? root.base01
-                    }
-                }
+            }
+        };
+    }
+
+    function merge(base, over, path) {
+        const out = Object.assign({}, base);
+        for (const key in over) {
+            if (!(key in base))
+                console.warn("unknown key:", path + key);
+            else if (typeof base[key] === "object")
+                out[key] = merge(base[key], over[key], path + key + ".");
+            else
+                out[key] = over[key];
+        }
+        return out;
+    }
+
+    FileView {
+        path: Quickshell.env("QUICK_BAR_CONFIG") || (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/quick-bar/config.json"
+        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                root.config = JSON.parse(text());
+            } catch (e) {
+                console.warn("invalid config.json:", e);
             }
         }
-    }
-
-    function widgetConfig(widgetName, path) {
-        var parts = path.split(".");
-        var obj = config?.widgets?.[widgetName];
-        for (var i = 0; i < parts.length; i++) {
-            if (!obj)
-                return undefined;
-            obj = obj[parts[i]];
-        }
-        return obj;
-    }
-
-    function palette(color) {
-        return config?.palette?.[color];
-    }
-
-    Component.onCompleted: {
-        // TODO: actually load from file
     }
 }
